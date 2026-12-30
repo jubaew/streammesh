@@ -2,7 +2,7 @@
 
 StreamMesh is a live streaming protocol with peer-to-peer delivery. Viewers of a channel send segments to each other, so the server carries only part of the traffic. Whatever a peer cannot deliver, or delivers damaged, is fetched from the server without interrupting playback.
 
-[中文](README.md) · [Protocol (Chinese)](PROTOCOL.md)
+[简体中文](README.md) · [繁體中文](README.zh-Hant.md) · [Protocol (Chinese)](PROTOCOL.md)
 
 | Directory | Contents |
 |---|---|
@@ -47,6 +47,12 @@ let player = try StreamPlayer(address: address, sharing: userAgreedToShare)
 With sharing on, viewers of a channel can see each other's IP address and use upload traffic. Ask for consent before passing `sharing: true`. With `false` the SDK never contacts other viewers.
 
 Only stream content that you own or have licensed.
+
+## Contact
+
+- Questions, bug reports and ideas: open an [issue](https://github.com/jubaew/streammesh/issues), so that others find the answer too
+- Email: [jubaewhite@gmail.com](mailto:jubaewhite@gmail.com)
+- Report security problems by email, not in public
 
 ## License
 

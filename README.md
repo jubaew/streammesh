@@ -2,7 +2,7 @@
 
 StreamMesh 是一种用 P2P 方式传输的直播流媒体播放协议。观看同一频道的人互相传送分片，服务器只供一部分流量；取不到或校验不对时，自动回到服务器下载，播放不中断。
 
-[English](README.en.md) · [协议说明](PROTOCOL.md)
+[繁體中文](README.zh-Hant.md) · [English](README.en.md) · [协议说明](PROTOCOL.md)
 
 | 目录 | 内容 |
 |---|---|
@@ -176,6 +176,12 @@ examples/check.sh          # 生成测试画面，由 C 和 Python 程序加载�
 ```
 
 请只传输你拥有版权或已获授权的内容。
+
+## 联系
+
+- 使用问题、错误报告和建议：请开 [Issue](https://github.com/jubaew/streammesh/issues)，其他人也能看到解答
+- 邮箱：[jubaewhite@gmail.com](mailto:jubaewhite@gmail.com)
+- 安全漏洞请发邮件，不要公开发布
 
 ## 许可证
 
