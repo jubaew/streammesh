@@ -128,7 +128,7 @@ tv.example.com {
 ## Android
 
 ```sh
-sh android/build.sh        # 生成 android/mesh.aar，需要 JDK 17、SDK 34、NDK r27c
+sh android/build.sh        # 生成 android/mesh.aar，需要 Go、JDK 17、SDK 34、NDK r27c
 ```
 
 把 `mesh.aar` 和 `android/src/` 加进项目，合并 `consumer-rules.pro` 和 `network_security_config.xml`，并声明权限 `INTERNET`、`ACCESS_NETWORK_STATE`。
@@ -146,7 +146,7 @@ player.stop();   // 换台前先停止
 ## iOS
 
 ```sh
-sh ios/build.sh            # 在 Mac 上生成 ios/Mesh.xcframework，需要 Xcode
+sh ios/build.sh            # 在 Mac 上生成 ios/Mesh.xcframework，需要 Go 和 Xcode
 ```
 
 把 `Mesh.xcframework` 和 `ios/*.swift` 加进项目。`Info.plist` 需要在 `NSAppTransportSecurity` 里打开 `NSAllowsLocalNetworking`，因为播放地址在本机 `127.0.0.1`。
@@ -159,6 +159,8 @@ player.play()
 ```
 
 两个平台都会在换网络后自动继续播放。
+
+编译脚本会自动把 `gomobile` 装到 `build/bin`，不影响系统里的其他工具。
 
 ## 隐私
 

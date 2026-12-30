@@ -31,7 +31,7 @@ python3 examples/host.py build/libstreammesh.so examples/config.json
 
 ## SDKs
 
-`android/build.sh` creates `mesh.aar`, `ios/build.sh` creates `Mesh.xcframework` (on a Mac). Add the result and the wrapper sources to your app.
+`android/build.sh` creates `mesh.aar`, `ios/build.sh` creates `Mesh.xcframework` (on a Mac). Both install the right `gomobile` into `build/bin` themselves. Add the result and the wrapper sources to your app.
 
 ```java
 StreamPlayer player = new StreamPlayer(videoView, address, userAgreedToShare);
