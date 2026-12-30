@@ -69,7 +69,9 @@ jobs:
         with:
           name: streammesh-android
           path: out/
+  # Not for every change: machines with macOS are scarce, and waiting for one can fail.
   ios:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: macos-15-intel # builds for arm64 as well, and its queue is shorter
     timeout-minutes: 40
     steps:
