@@ -139,4 +139,8 @@ jobs:
             esac
           done
           (cd packages && sha256sum streammesh-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "StreamMesh $version" --notes-file "docs/release-$version.md" packages/*
+          # The release exists already when its tag was made on the releases page.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "StreamMesh $version" --notes ""
+          gh release edit "$GITHUB_REF_NAME" --title "StreamMesh $version" --notes-file "docs/release-$version.md"
+          gh release upload "$GITHUB_REF_NAME" packages/* --clobber
