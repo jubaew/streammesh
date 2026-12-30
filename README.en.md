@@ -44,4 +44,8 @@ let player = try StreamPlayer(address: address, sharing: userAgreedToShare)
 
 With sharing on, viewers of a channel can see each other's IP address and use upload traffic. Ask for consent before passing `sharing: true`. With `false` the SDK never contacts other viewers.
 
-Only stream content that you own or have licensed. Third-party licenses are in [NOTICES.txt](NOTICES.txt).
+Only stream content that you own or have licensed.
+
+## License
+
+[Apache License 2.0](LICENSE). Keep [NOTICE](NOTICE) and the license file when you redistribute. Third-party licenses are in [NOTICES.txt](NOTICES.txt).

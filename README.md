@@ -173,4 +173,6 @@ examples/check.sh          # 生成测试画面，由 C 和 Python 程序加载�
 
 请只传输你拥有版权或已获授权的内容。
 
-第三方组件的许可见 [NOTICES.txt](NOTICES.txt)。
+## 许可证
+
+[Apache License 2.0](LICENSE)，可以商用和修改，分发时请保留 [NOTICE](NOTICE) 和许可证文件。第三方组件的许可见 [NOTICES.txt](NOTICES.txt)。
