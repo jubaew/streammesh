@@ -1,0 +1,69 @@
+# Follows docs/server-setup.md on a fresh machine: installs the test server,
+# plays the test picture on two devices and removes everything again.
+name: test server
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/**", "examples/play/**", "mesh/**", ".github/workflows/setup.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install
+        run: |
+          echo "127.0.0.1 tv.example.com" | sudo tee -a /etc/hosts
+          sudo STREAMMESH_TLS=internal sh deploy/setup.sh tv.example.com
+          sudo cp /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt /usr/local/share/ca-certificates/caddy.crt
+          sudo update-ca-certificates
+          curl -fsS https://tv.example.com/client/ios
+      - name: Play on two devices
+        run: |
+          go build -o /tmp/play ./examples/play
+          sudo streammesh-device allow pc-1
+          for n in 1 2; do
+            /tmp/play -share -key /tmp/key$n rtmp://tv.example.com:443/pc-$n/101 > /tmp/play$n.log 2>&1 &
+          done
+          sleep 5
+          grep -q 127.0.0.1 /tmp/play1.log
+          grep -q "streammesh-device allow pc-2" /tmp/play2.log
+          sudo streammesh-device allow pc-2
+          sleep 5
+          players=
+          for n in 1 2; do
+            address=$(grep -o 'http://127[^ ]*' /tmp/play$n.log)
+            ffmpeg -nostdin -v error -xerror -re -i "$address" -t 16 -f null - & players="$players $!"
+          done
+          for player in $players; do wait $player; done
+          tail -n 2 /tmp/play1.log /tmp/play2.log
+          grep -hE 'from viewers: [1-9]' /tmp/play1.log /tmp/play2.log | tail -n 1 | grep .
+      - name: A copied device number does not work
+        run: |
+          timeout 8 /tmp/play -key /tmp/other rtmp://tv.example.com:443/pc-1/101 > /tmp/other.log || true
+          ! grep -q 127.0.0.1 /tmp/other.log
+          sudo streammesh-device list
+      - name: Installing again keeps the devices
+        run: |
+          sudo STREAMMESH_TLS=internal sh deploy/setup.sh tv.example.com
+          sudo streammesh-device list | grep -E '^pc-1 [0-9a-f]{32}$'
+          test "$(grep -c streammesh.caddy /etc/caddy/Caddyfile)" = 1
+      - name: Uninstall as documented
+        run: |
+          for f in docs/server-setup*.md; do sed -n '/^sudo systemctl disable --now streammesh streammesh-test$/,/^```$/p' "$f" | sed '$d' | sha256sum; done | sort -u | wc -l | grep -x 1
+          sed -n '/^sudo systemctl disable --now streammesh streammesh-test$/,/^```$/p' docs/server-setup.md | sed '$d' > /tmp/remove.sh
+          cat /tmp/remove.sh
+          sh -e /tmp/remove.sh
+          systemctl is-active caddy
+          test ! -e /opt/streammesh
+      - name: Logs
+        if: always()
+        run: |
+          journalctl -u streammesh -u streammesh-test -u caddy --no-pager -n 80 || true
+          cat /tmp/play*.log || true

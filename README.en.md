@@ -10,13 +10,16 @@ StreamMesh is a live streaming protocol with peer-to-peer delivery. Viewers of a
 | `server/` | The same server as a Go package |
 | `android/`, `ios/` | SDKs for Android (API 24+) and iOS (15+) |
 | `mesh/` | The playback engine shared by both |
-| `examples/` | Host programs and an end-to-end check |
+| `examples/` | Host programs, a test player for computers and an end-to-end check |
+| `deploy/` | Sets up a test server with one command |
 
 The plugin has no admin pages, stores no user data and contains no channels. Your own system decides who may watch, through a callback.
 
 > **Status: 1.0.0, not yet tested on real phones.** Automated tests cover loading the plugin, playback and sharing on one machine. Phones, network changes and sharing across networks are not verified yet. Test reports are welcome.
 
 **[Download the compiled plugin and SDKs](https://github.com/jubaew/streammesh/releases)**, or build them yourself as described below.
+
+Want to try it first? **[Set up a test server](docs/server-setup.en.md)** with one command and check playback and sharing on a computer.
 
 ## Server
 

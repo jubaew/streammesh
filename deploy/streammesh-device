@@ -1,0 +1,9 @@
+#!/bin/sh
+# sudo streammesh-device allow|reset|remove DEVICE...   or   list
+set -eu
+file=/var/lib/streammesh/devices.json
+if [ "$(id -u)" != 0 ]; then echo "Run this with sudo." >&2; exit 1; fi
+if [ $# -lt 1 ]; then sed -n '2s/^# //p' "$0" >&2; exit 2; fi
+action=$1
+shift
+exec runuser -u streammesh -- python3 /opt/streammesh/server.py "$action" "$file" "$@"
