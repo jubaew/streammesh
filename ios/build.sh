@@ -14,4 +14,7 @@ if ! xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1; then
 fi
 echo "Building, this takes a few minutes"
 gomobile bind -target=ios/arm64,iossimulator/arm64 -iosversion=15.0 -ldflags='-s -w' -o ios/Mesh.xcframework ./mesh
+echo "Checking the Swift files"
+xcrun -sdk iphonesimulator swiftc -typecheck -parse-as-library -module-name StreamMesh -swift-version 5 \
+	-target arm64-apple-ios15.0-simulator -F ios/Mesh.xcframework/ios-arm64-simulator ios/*.swift
 echo "Done: ios/Mesh.xcframework"
