@@ -1,0 +1,12 @@
+{
+  "listen": "127.0.0.1:8090",
+  "ip_header": "X-Real-IP",
+  "secret": "",
+  "max_per_device": 1,
+  "stun": "stun:tv.example.com:3478",
+  "stun_listen": ":3478",
+  "policy": {"sharing": true, "upload_kbps": 12000, "buffer_seconds": 12, "timeout_seconds": 25},
+  "channels": [
+    {"number": 101, "name": "Test", "group": "Demo", "source": "/var/lib/streammesh/live.m3u8"}
+  ]
+}

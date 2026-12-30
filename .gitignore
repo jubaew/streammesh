@@ -1,0 +1,7 @@
+/build/
+/ios/Mesh.xcframework/
+/android/*.aar
+/android/*-sources.jar
+*.pem
+*.key
+.DS_Store
