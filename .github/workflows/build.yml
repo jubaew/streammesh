@@ -9,7 +9,12 @@ permissions:
   contents: read
 jobs:
   linux:
-    runs-on: ubuntu-22.04 # its glibc decides on which systems the plugin loads
+    strategy:
+      matrix:
+        include: # the glibc of the runner decides on which systems the plugin loads
+          - { runner: ubuntu-22.04, arch: amd64 }
+          - { runner: ubuntu-22.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -20,13 +25,26 @@ jobs:
       - run: go test -race ./...
       - name: Build the plugin
         run: |
+          mkdir -p out/examples
           go build -buildmode=c-shared -trimpath -ldflags='-s -w' -o out/libstreammesh.so ./plugin
           rm out/libstreammesh.h
-          cp plugin/streammesh.h LICENSE NOTICE NOTICES.txt out/
+          cp plugin/streammesh.h README*.md LICENSE NOTICE NOTICES.txt out/
+          cp examples/host.c examples/host.py examples/config.json out/examples/
+      - name: Load it from C and Python
+        run: |
           cc -Wall -Wextra -Werror -I plugin examples/host.c -o /tmp/host -ldl
+          echo '{"listen":"127.0.0.1:18090","channels":[{"number":1,"name":"Test"}]}' > /tmp/config.json
+          for host in "/tmp/host" "python3 examples/host.py"; do
+            $host out/libstreammesh.so /tmp/config.json & pid=$!
+            sleep 2
+            curl -fsS http://127.0.0.1:18090/client/ios
+            kill -TERM $pid
+            wait $pid
+          done
+          echo "needs $(objdump -T out/libstreammesh.so | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1)"
       - uses: actions/upload-artifact@v6
         with:
-          name: streammesh-linux-amd64
+          name: streammesh-linux-${{ matrix.arch }}
           path: out/
   android:
     runs-on: ubuntu-latest
@@ -45,8 +63,55 @@ jobs:
           platform=$(ls -d "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -n 1)
           echo "$platform"
           javac -Xlint:-options -source 8 -target 8 -d /tmp/classes -cp "$platform:/tmp/aar/classes.jar" android/src/streammesh/*.java
-          cp LICENSE NOTICE NOTICES.txt android/
+          mkdir out
+          cp -R android/mesh.aar android/src android/consumer-rules.pro android/network_security_config.xml README*.md LICENSE NOTICE NOTICES.txt out/
       - uses: actions/upload-artifact@v6
         with:
           name: streammesh-android
-          path: android/
+          path: out/
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: sh ios/build.sh
+      - run: |
+          mkdir out
+          cp -R ios/Mesh.xcframework ios/*.swift README*.md LICENSE NOTICE NOTICES.txt out/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: streammesh-ios
+          path: out/
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          path: files
+      - name: Publish the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -q "Version = \"$version\"" server/config.go
+          mkdir packages
+          git archive --format=zip --prefix="streammesh-$version/" -o "packages/streammesh-$version-source.zip" HEAD
+          for dir in files/streammesh-*; do
+            name=$(basename "$dir")
+            package=streammesh-$version-${name#streammesh-}
+            mv "$dir" "$package"
+            case $name in
+            *linux*) tar czf "packages/$package.tar.gz" "$package" ;;
+            *) zip -qry "packages/$package.zip" "$package" ;;
+            esac
+          done
+          (cd packages && sha256sum streammesh-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "StreamMesh $version" --notes-file "docs/release-$version.md" packages/*

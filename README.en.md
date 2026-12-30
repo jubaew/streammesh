@@ -16,6 +16,8 @@ The plugin has no admin pages, stores no user data and contains no channels. You
 
 > **Status: 1.0.0, not yet tested on real phones.** Automated tests cover loading the plugin, playback and sharing on one machine. Phones, network changes and sharing across networks are not verified yet. Test reports are welcome.
 
+**[Download the compiled plugin and SDKs](https://github.com/jubaew/streammesh/releases)**, or build them yourself as described below.
+
 ## Server
 
 ```sh
