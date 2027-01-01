@@ -11,9 +11,9 @@
 # STREAMMESH_TLS=internal uses a certificate that only this machine trusts. That
 # is for automatic tests, phones do not accept it.
 set -eu
-version=1.0.0
-sum_amd64=40b64da29c57f8a4c1b1b0cfc0d87116de5a1b69ab18c8c4b3ec32f92c7f4137
-sum_arm64=5d4d4c21fe76e1600e52a1e212bc928def32f3a59f6dfd4ed5e7abf773bc2f5e
+version=1.0.1
+sum_amd64=b0e5a5a43b13527994784bb1c1e5e74402eb81ef3fc34a25f44cbaaa4d3616dd
+sum_arm64=a70ac9ab0909f79da4fddd92ffd702c2794cc400c7ea072a9f26790b48fe9df7
 
 fail() { echo "$*" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
