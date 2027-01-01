@@ -15,7 +15,7 @@ StreamMesh is a live streaming protocol with peer-to-peer delivery. Viewers of a
 
 The plugin has no admin pages, stores no user data and contains no channels. Your own system decides who may watch, through a callback.
 
-> **Status: 1.0.0, not yet tested on real phones.** Automated tests cover loading the plugin, playback and sharing on one machine. Phones, network changes and sharing across networks are not verified yet. Test reports are welcome.
+> **Status: 1.0.1, not yet tested on real phones.** Automated tests cover loading the plugin, playback and sharing on one machine. Phones, network changes and sharing across networks are not verified yet. Test reports are welcome.
 
 **[Download the compiled plugin and SDKs](https://github.com/jubaew/streammesh/releases)**, or build them yourself as described below.
 

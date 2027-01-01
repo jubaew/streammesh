@@ -178,6 +178,41 @@ func (s *sessions) leave(device, sid string) {
 	}
 }
 
+// access remembers how long each session may watch a channel, taken from the
+// tickets it shows. Signal connections end with it.
+type access struct {
+	sync.Mutex
+	until map[string]time.Time
+	swept time.Time
+}
+
+func accessKey(r *http.Request) string {
+	return r.Header.Get("X-Mesh-Device") + "\n" + r.Header.Get("X-Mesh-Session") + "\n" + r.PathValue("channel")
+}
+func (a *access) extend(key string, until, now time.Time) {
+	a.Lock()
+	defer a.Unlock()
+	if a.until == nil {
+		a.until = map[string]time.Time{}
+	}
+	if now.Sub(a.swept) > time.Minute {
+		a.swept = now
+		for k, t := range a.until {
+			if now.After(t) {
+				delete(a.until, k)
+			}
+		}
+	}
+	if until.After(a.until[key]) {
+		a.until[key] = until
+	}
+}
+func (a *access) left(key string) time.Duration {
+	a.Lock()
+	defer a.Unlock()
+	return time.Until(a.until[key])
+}
+
 func (s *Server) clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -374,6 +409,7 @@ func (s *Server) admit(w http.ResponseWriter, r *http.Request) *channel {
 		w.WriteHeader(http.StatusForbidden)
 		return nil
 	}
+	s.access.extend(accessKey(r), time.Unix(int64(binary.BigEndian.Uint64(b[8:16])), 0), now)
 	ch := s.channel(number)
 	if ch == nil {
 		w.WriteHeader(http.StatusNotFound)

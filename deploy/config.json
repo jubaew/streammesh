@@ -2,6 +2,7 @@
   "listen": "127.0.0.1:8090",
   "ip_header": "X-Real-IP",
   "secret": "SECRET",
+  "max_per_device": 1,
   "stun": "stun:DOMAIN:3478",
   "stun_listen": ":3478",
   "policy": {"sharing": true, "upload_kbps": 12000, "buffer_seconds": 12, "timeout_seconds": 25},

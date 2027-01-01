@@ -18,6 +18,7 @@ import (
 	"github.com/jubaew/streammesh/internal/proof"
 	"github.com/jubaew/streammesh/internal/testkey"
 
+	"github.com/gorilla/websocket"
 	"github.com/pion/stun/v4"
 )
 
@@ -416,5 +417,48 @@ func TestStun(t *testing.T) {
 	var a stun.XORMappedAddress
 	if m.Decode() != nil || a.GetFrom(&m) != nil || a.String() != c.LocalAddr().String() {
 		t.Fatal(a)
+	}
+}
+
+// Access ends with the ticket, also for a client that stops renewing and only
+// keeps the signal connection to receive from other viewers.
+func TestSignalEndsWithTicket(t *testing.T) {
+	s, h := start(t, Config{AllowAll: true, Channels: []Channel{{Number: 1, Name: "One"}}})
+	s.Push(1, ts(), time.Second)
+	const life = 2 * time.Second
+	soon := func(sid string) string {
+		issued := time.Now().Add(life - time.Duration(s.cfg.TicketSeconds)*time.Second)
+		return "/u/" + s.ticket("dev", sid, "", 1, issued) + "/live/1"
+	}
+	connect := func(sid string) *websocket.Conn {
+		t.Helper()
+		head := http.Header{"X-Mesh-Device": {"dev"}, "X-Mesh-Session": {sid}}
+		ws, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(h.URL, "http")+soon(sid)+"/signal", head)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { ws.Close() })
+		return ws
+	}
+	closed := func(ws *websocket.Conn, wait time.Duration) bool {
+		ws.SetReadDeadline(time.Now().Add(wait))
+		for {
+			if _, _, err := ws.ReadMessage(); err != nil {
+				timeout, ok := err.(net.Error)
+				return !ok || !timeout.Timeout()
+			}
+		}
+	}
+	revoked, renewed := connect("revoked"), connect("renewed")
+	// The second viewer gets a new ticket and uses it for the playlist.
+	c := &caller{base: h.URL, device: "dev", sid: "renewed"}
+	if code, _, _ := do(t, c.media("https://x/u/"+s.ticket("dev", "renewed", "", 1, time.Now())+"/live/1", "index.m3u8")); code != 200 {
+		t.Fatal(code)
+	}
+	if !closed(revoked, life+2*time.Second) {
+		t.Error("still connected after the ticket ended")
+	}
+	if closed(renewed, time.Second) {
+		t.Error("a renewed viewer was disconnected")
 	}
 }

@@ -158,6 +158,11 @@ func (s *Server) signal(w http.ResponseWriter, r *http.Request, ch *channel) {
 		defer ws.Close()
 		ping := time.NewTicker(pingEvery)
 		defer ping.Stop()
+		// Without this a changed client could stop renewing its ticket and still
+		// receive the channel from other viewers.
+		key := accessKey(r)
+		end := time.NewTimer(s.access.left(key))
+		defer end.Stop()
 		for {
 			var err error
 			select {
@@ -165,6 +170,12 @@ func (s *Server) signal(w http.ResponseWriter, r *http.Request, ch *channel) {
 				return
 			case <-ch.ctx.Done():
 				return
+			case <-end.C:
+				left := s.access.left(key)
+				if left <= 0 {
+					return
+				}
+				end.Reset(left)
 			case m := <-v.out:
 				if len(v.out) == cap(v.out)-1 {
 					return // too slow, messages were probably lost

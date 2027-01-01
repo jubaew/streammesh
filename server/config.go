@@ -18,7 +18,7 @@ import (
 )
 
 // Version of the server and plugin.
-const Version = "1.0.0"
+const Version = "1.0.1"
 
 // Channel is one entry of the catalog. Number is the last part of the address
 // that players open (rtmp://host:port/device/Number); 0 is the catalog itself.
@@ -56,7 +56,8 @@ type Config struct {
 	Secret string `json:"secret"`
 	// AllowAll accepts every device when there is no Authorize callback.
 	AllowAll bool `json:"allow_all"`
-	// TicketSeconds is the ticket lifetime. Access is checked again on renewal.
+	// TicketSeconds is the ticket lifetime. Access is checked again on renewal;
+	// a device that is no longer allowed is cut off at the latest after this time.
 	TicketSeconds int `json:"ticket_seconds"`
 	// MaxPerDevice limits concurrent sessions of one device. 0 is unlimited.
 	MaxPerDevice int `json:"max_per_device"`
@@ -124,6 +125,7 @@ type Server struct {
 	channels map[int]*channel
 	logins   logins
 	sessions sessions
+	access   access
 }
 
 // Parse reads a JSON configuration.
